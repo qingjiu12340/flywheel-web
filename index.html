@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>随风 · 认知飞轮</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      /* 高级极简实用 · Swiss Editorial 纸感美学：极克制色板 + 清晰排版层级 + 记忆聚焦 */
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --card-2: #faf9f6;
+      --border: #eae7df;
+      --border-strong: #d8d3c8;
+      --text: #18181b;
+      --text-2: #52525b;
+      --muted: #8a8a93;
+      --accent: #a65c1e;      /* 温润焦糖琥珀：记忆与行动唯一主焦点 */
+      --accent-soft: #fbf4ec;
+      --ok: #1f7a56;          /* 克制森绿：实践完成锚点 */
+      --ok-soft: #eff8f3;
+    }
+    body.dark {
+      --bg: #111214;
+      --card: #18191c;
+      --card-2: #1f2126;
+      --border: #272930;
+      --border-strong: #383b44;
+      --text: #f1f1f3;
+      --text-2: #b4b6be;
+      --muted: #767985;
+      --accent: #dfa055;
+      --accent-soft: rgba(223, 160, 85, 0.11);
+      --ok: #3cc18a;
+      --ok-soft: rgba(60, 193, 138, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      line-height: 1.72; padding-bottom: 84px; -webkit-font-smoothing: antialiased;
+      transition: background 0.2s, color 0.2s;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 28px; }
+    @media (max-width: 640px) { .wrap { padding: 14px 16px; } }
+    @media (min-width: 820px) {
+      #stage.grid-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+      #stage.single-view { max-width: 660px; margin: 0 auto; }
+    }
+    @media (min-width: 1200px) {
+      #stage.grid-view { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 0 18px; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.6px; color: var(--text); }
+    .brand span { color: var(--accent); font-weight: 600; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm {
+      background: transparent; color: var(--text-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; font-weight: 500;
+      transition: all 0.15s;
+    }
+    .btn-sm:hover { border-color: var(--text); color: var(--text); }
+    .btn-sm.primary { background: var(--text); color: var(--card); border-color: var(--text); font-weight: 600; }
+
+    .stats {
+      margin: 18px 0 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    }
+    .theme-tag { font-size: 12px; color: var(--muted); letter-spacing: 0.3px; }
+    .theme-title { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+    .kpi { font-size: 12.5px; color: var(--muted); }
+    .kpi b { color: var(--ok); font-size: 15px; font-weight: 700; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 22px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      flex-shrink: 0; padding: 6px 14px; border-radius: 99px; font-size: 13px;
+      background: transparent; color: var(--muted); border: 1px solid transparent; cursor: pointer; font-weight: 500;
+      transition: all 0.15s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--card); color: var(--text); border-color: var(--border-strong); font-weight: 600; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; margin-bottom: 18px; display: flex; flex-direction: column;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    #stage.grid-view .card { margin-bottom: 0; height: 100%; }
+    .card:hover { border-color: var(--border-strong); }
+    .card.done { border-color: var(--ok); }
+    .meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 14px; letter-spacing: 0.3px;
+    }
+    .badges { display: flex; gap: 8px; align-items: center; }
+    .pill { color: var(--accent); font-weight: 600; font-size: 12px; }
+    .pill.media { color: var(--muted); font-weight: 500; }
+    .title {
+      font-size: 20px; font-weight: 700; line-height: 1.38; margin: 0 0 6px;
+      color: var(--text); letter-spacing: -0.3px;
+    }
+    .en-title { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+    .summary { font-size: 15px; color: var(--text); margin-bottom: 14px; line-height: 1.7; }
+    .points { list-style: none; padding: 0; margin: 0 0 16px; }
+    .points li {
+      position: relative; padding-left: 14px; margin-bottom: 6px; font-size: 13.5px; color: var(--text-2);
+    }
+    .points li::before {
+      content: "·"; position: absolute; left: 2px; top: 0; color: var(--accent); font-weight: 900;
+    }
+
+    .bilingual {
+      border-left: 2px solid var(--border-strong); padding: 2px 0 2px 13px;
+      margin: 0 0 16px; font-size: 13px;
+    }
+    .bilingual .en { color: var(--muted); font-style: italic; margin-bottom: 3px; line-height: 1.5; }
+    .bilingual .zh { color: var(--text-2); font-weight: 500; }
+
+    .audio-bar {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 16px;
+    }
+    .audio-bar audio { width: 100%; height: 34px; }
+    .audio-dl { display: inline-block; margin-top: 5px; font-size: 12px; color: var(--text-2); text-decoration: none; }
+    .audio-dl:hover { color: var(--accent); }
+
+    .action-box {
+      background: var(--accent-soft); border-radius: 10px; padding: 13px 15px; margin-bottom: 16px;
+    }
+    .action-label { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 4px; }
+    .action-text { font-size: 14px; color: var(--text); font-weight: 600; line-height: 1.6; }
+
+    details.reflect {
+      margin-top: auto; margin-bottom: 14px; border-top: 1px solid var(--border); padding-top: 12px;
+    }
+    details.reflect summary {
+      list-style: none; cursor: pointer; font-size: 13px; color: var(--text-2); font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; user-select: none;
+    }
+    details.reflect summary::-webkit-details-marker { display: none; }
+    details.reflect summary .has-note { font-size: 11.5px; color: var(--ok); font-weight: 600; }
+    .reflect-body { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .reflect label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .reflect textarea {
+      width: 100%; min-height: 60px; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+      font-size: 13.5px; font-family: inherit; resize: vertical; outline: none;
+    }
+    .reflect textarea:focus { border-color: var(--accent); background: var(--card); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tool-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 500;
+      border: 1px solid var(--border); background: transparent; color: var(--text-2);
+      display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--text); color: var(--text); }
+    .tool-btn.fav { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .tool-btn.done-btn.is-done { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); font-weight: 600; }
+
+    .src-row {
+      font-size: 12px; color: var(--muted); display: flex; justify-content: space-between;
+      align-items: center; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .src-row a { color: var(--text-2); text-decoration: none; font-weight: 500; }
+    .src-row a:hover { color: var(--accent); }
+
+    .pager {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    }
+    .pager-inner { max-width: 660px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .nav-btn {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.next { background: var(--text); color: var(--card); border-color: var(--text); }
+    .nav-btn:disabled { opacity: 0.3; }
+    .counter { font-size: 12.5px; color: var(--muted); min-width: 54px; text-align: center; }
+
+    .mask {
+      position: fixed; inset: 0; background: rgba(15, 15, 18, 0.45); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 80;
+    }
+    .mask.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 580px; max-height: 82vh; background: var(--card);
+      border-top-left-radius: 20px; border-top-right-radius: 20px; border: 1px solid var(--border);
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
+    .quick-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .qchip {
+      font-size: 12px; padding: 5px 11px; border-radius: 99px; cursor: pointer; font-weight: 500;
+      background: var(--card-2); color: var(--text-2); border: 1px solid var(--border);
+    }
+    .qchip:hover { border-color: var(--accent); color: var(--accent); }
+    .chat-log {
+      flex: 1; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; min-height: 160px; max-height: 42vh; font-size: 13.5px;
+    }
+    .msg { margin-bottom: 10px; white-space: pre-wrap; }
+    .msg.user { color: var(--accent); font-weight: 600; }
+    .msg.bot { color: var(--text); background: var(--card); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input {
+      flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-size: 14px; outline: none;
+    }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: var(--card); padding: 9px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    .empty { text-align: center; padding: 64px 16px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">随风 · <span>认知飞轮</span></div>
+      <div class="top-actions">
+        <button class="btn-sm" id="themeBtn">夜间</button>
+        <button class="btn-sm" id="modeBtn">单卡</button>
+        <button class="btn-sm" id="cfgBtn">AI设置</button>
+        <button class="btn-sm primary" id="exportBtn">回流知识库</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="theme-box">
+        <div class="theme-tag" id="updatedAt">加载中...</div>
+        <div class="theme-title" id="focusText">商业 · 脑科学 · 心理学 · 习惯 · 哲学 · 显化</div>
+      </div>
+      <div class="kpi">
+        已实践 <b id="doneCount">0</b> / <span id="totalCount">0</span><br/>
+        收藏 <span id="favCount">0</span> · 思考 <span id="noteCount">0</span>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-filter="todo">待实践</button>
+      <button class="tab" data-filter="all">全部</button>
+      <button class="tab" data-filter="fav">★ 收藏</button>
+      <button class="tab" data-filter="done">✓ 已实践</button>
+      <button class="tab" data-filter="noted">有思考</button>
+    </div>
+
+    <div id="stage"></div>
+  </div>
+
+  <div class="pager" id="pager">
+    <div class="pager-inner">
+      <button class="nav-btn" id="prevBtn">上一张</button>
+      <div class="counter" id="counter">0 / 0</div>
+      <button class="nav-btn next" id="nextBtn">下一张</button>
+    </div>
+  </div>
+
+  <!-- AI 对话抽屉 -->
+  <div class="mask" id="aiMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span id="aiCardTitle">随身 AI 教练</span>
+        <button class="btn-sm" id="closeAiBtn">关闭</button>
+      </div>
+      <div class="quick-row">
+        <button class="qchip" data-q="把这张卡片拆成我今天 15 分钟内能直接落地的 3 个具体实践动作">拆成今日3步动作</button>
+        <button class="qchip" data-q="把这条认知对接到我的一人公司/商业变现和求职上，给一个具体切入点">对接商业变现</button>
+        <button class="qchip" data-q="用批判性思维挑出这条观点的适用边界和反例，别让我盲从">挑盲点与反例</button>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-input-row">
+        <input id="chatInput" placeholder="输入你的追问或当下困惑..." />
+        <button class="btn-sm primary" id="sendAiBtn">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 本地密钥设置弹窗 -->
+  <div class="mask" id="cfgMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <span>AI 对话设置（仅存在本机，绝不上传）</span>
+        <button class="btn-sm" id="closeCfgBtn">关闭</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);">填入你的 DeepSeek 接口密钥，即可在每张卡片里随时与 AI 深度对话并定制实践动作。</div>
+      <input id="apiKeyInput" type="password" placeholder="sk-..." style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:14px;" />
+      <input id="apiBaseInput" type="text" placeholder="https://api.deepseek.com/v1" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:14px;" />
+      <button class="btn-sm primary" id="saveCfgBtn" style="padding:10px;">保存到本机</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已保存</div>
+
+  <script>
+    const STORE_KEY = 'suifeng_flywheel_records_v2';
+    const CFG_KEY = 'suifeng_flywheel_ai_cfg_v1';
+    let payload = { cards: [] };
+    let records = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    let aiCfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{"base":"https://api.deepseek.com/v1","key":""}');
+    let filter = 'todo';
+    let mode = window.innerWidth >= 820 ? 'list' : 'swipe';
+    let idx = 0;
+    let activeAiCard = null;
+    let chatHistory = [];
+
+    function saveRecords() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(records));
+      renderStats();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function getRec(id) {
+      return records[id] || { note: '', result: '', done: false, fav: false, doneAt: '' };
+    }
+
+    function filteredCards() {
+      return (payload.cards || []).filter(c => {
+        const r = getRec(c.id);
+        if (filter === 'todo') return !r.done;
+        if (filter === 'done') return r.done;
+        if (filter === 'fav') return r.fav;
+        if (filter === 'noted') return (r.note || '').trim().length > 0;
+        return true;
+      });
+    }
+
+    function renderStats() {
+      const all = payload.cards || [];
+      let done = 0, noted = 0, fav = 0;
+      all.forEach(c => {
+        const r = getRec(c.id);
+        if (r.done) done++;
+        if (r.fav) fav++;
+        if ((r.note || '').trim()) noted++;
+      });
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('totalCount').textContent = all.length;
+      document.getElementById('favCount').textContent = fav;
+      document.getElementById('noteCount').textContent = noted;
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function cardToMarkdown(c) {
+      const r = getRec(c.id);
+      const pts = (c.points || []).map(p => `- ${p}`).join('\n');
+      return [
+        '---',
+        `title: ${c.title}`,
+        `date: ${c.date}`,
+        `domain: ${c.domain || ''}`,
+        `media: ${c.media_type || ''}`,
+        `status: ${r.done ? '已实践' : '待实践'}`,
+        `tags: [认知飞轮, ${c.domain || '高密度信息'}]`,
+        '---',
+        '',
+        `# ${c.title}`,
+        c.en_title ? `> EN: ${c.en_title}` : '',
+        '',
+        `**核心观点**：${c.summary}`,
+        pts ? `\n**关键要点**：\n${pts}` : '',
+        c.quote_en ? `\n**双语金句**：\n- EN: ${c.quote_en}\n- ZH: ${c.quote_zh || ''}` : '',
+        `\n**今日显化微动作**：${c.action}`,
+        (r.note || '').trim() ? `\n**我的内化思考与对接**：\n${r.note.trim()}` : '',
+        (r.result || '').trim() ? `\n**行动结果与迭代反馈**：\n${r.result.trim()}` : '',
+        c.link ? `\n**原文直达**：[${c.source || '查看原文'}](${c.link})` : '',
+        c.audio_url ? `**音频直链**：${c.audio_url}` : '',
+      ].filter(Boolean).join('\n');
+    }
+
+    function cardHTML(c) {
+      const r = getRec(c.id);
+      const pts = (c.points || []).map(p => `<li>${esc(p)}</li>`).join('');
+      const mediaIcon = c.media_type === '视频' ? '▶ 视频' : (c.media_type === '播客音频' ? '🎧 播客' : '📄 长文');
+      return `
+        <div class="card ${r.done ? 'done' : ''}" data-id="${c.id}">
+          <div class="meta">
+            <div class="badges">
+              <span class="pill">${esc(c.domain || '高密度')}</span>
+              <span class="pill media">${mediaIcon}</span>
+            </div>
+            <span>${esc(c.date)}</span>
+          </div>
+          <div class="title">${esc(c.title)}</div>
+          ${c.en_title ? `<div class="en-title">${esc(c.en_title)}</div>` : ''}
+          <div class="summary">${esc(c.summary)}</div>
+          ${pts ? `<ul class="points">${pts}</ul>` : ''}
+          ${c.quote_en ? `
+            <div class="bilingual">
+              <div class="en">“${esc(c.quote_en)}”</div>
+              <div class="zh">译：${esc(c.quote_zh || '')}</div>
+            </div>` : ''}
+          ${c.audio_url ? `
+            <div class="audio-bar">
+              <audio controls preload="none" src="${esc(c.audio_url)}"></audio>
+              <a class="audio-dl" href="${esc(c.audio_url)}" download target="_blank" rel="noopener">⬇ 下载本集播客音频</a>
+            </div>` : ''}
+          <div class="action-box">
+            <div class="action-label">今日 5 分钟显化微动作</div>
+            <div class="action-text">${esc(c.action)}</div>
+          </div>
+          <details class="reflect" ${(r.note || r.result) ? 'open' : ''}>
+            <summary>
+              <span>记录思考与行动反馈 ▾</span>
+              ${(r.note || r.result) ? '<span class="has-note">已记录</span>' : ''}
+            </summary>
+            <div class="reflect-body">
+              <div>
+                <label>我的想法与现实对接</label>
+                <textarea class="note-input" data-id="${c.id}" placeholder="读完冒出了什么念头？今天哪件事马上能用上？">${esc(r.note || '')}</textarea>
+              </div>
+              <div>
+                <label>行动结果与下次迭代</label>
+                <textarea class="result-input" data-id="${c.id}" placeholder="做了什么具体动作？实际效果如何？下次怎么改？">${esc(r.result || '')}</textarea>
+              </div>
+            </div>
+          </details>
+          <div class="toolbar">
+            <button class="tool-btn done-btn ${r.done ? 'is-done' : ''}" data-id="${c.id}">${r.done ? '✓ 已实践' : '实践'}</button>
+            <button class="tool-btn fav-btn ${r.fav ? 'fav' : ''}" data-id="${c.id}">${r.fav ? '★ 已藏' : '☆ 收藏'}</button>
+            <button class="tool-btn ai-btn" data-id="${c.id}">问AI</button>
+            <button class="tool-btn obs-btn" data-id="${c.id}">存Obsidian</button>
+            <button class="tool-btn share-btn" data-id="${c.id}">转发</button>
+            <button class="tool-btn dl-btn" data-id="${c.id}">下载</button>
+          </div>
+          <div class="src-row">
+            <span>来源：${esc(c.source || '精选源')}</span>
+            <span style="display:flex;gap:10px;align-items:center;">
+              ${c.link && c.en_title && !c.link.includes('youtube.com') ? `<a href="https://translate.google.com/translate?sl=auto&tl=zh-CN&u=${encodeURIComponent(c.link)}" target="_blank" rel="noopener">🇨🇳 中文译页</a>` : ''}
+              ${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">${c.media_type === '视频' ? '▶ 看原视频' : '打开原文'} ↗</a>` : ''}
+            </span>
+          </div>
+        </div>`;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.note-input').forEach(el => {
+        el.addEventListener('input', e => {
+          const id = e.target.dataset.id;
+          const r = getRec(id);
+          r.note = e.target.value;
+          records[id] = r;
+          saveRecords();
+        });
+      });
+      document.querySelectorAll('.result-input').forEach(el => {
+        el.addEventListener('input', e => {
+          const id = e.target.dataset.id;
+          const r = getRec(id);
+          r.result = e.target.value;
+          records[id] = r;
+          saveRecords();
+        });
+      });
+      document.querySelectorAll('.done-btn').forEach(el => {
+        el.addEventListener('click', e => {
+          const id = e.target.dataset.id;
+          const r = getRec(id);
+          r.done = !r.done;
+          r.doneAt = r.done ? new Date().toISOString().slice(0, 10) : '';
+          records[id] = r;
+          saveRecords();
+          showToast(r.done ? '已完成一次现实实践对接！' : '已取消实践标记');
+          render();
+        });
+      });
+      document.querySelectorAll('.fav-btn').forEach(el => {
+        el.addEventListener('click', e => {
+          const id = e.target.dataset.id;
+          const r = getRec(id);
+          r.fav = !r.fav;
+          records[id] = r;
+          saveRecords();
+          showToast(r.fav ? '已加入收藏' : '已取消收藏');
+          render();
+        });
+      });
+      document.querySelectorAll('.share-btn').forEach(el => {
+        el.addEventListener('click', async e => {
+          const c = (payload.cards || []).find(x => x.id === e.target.dataset.id);
+          if (!c) return;
+          const text = `【${c.title}】\n${c.summary}\n今日微动作：${c.action}\n原文：${c.link || ''}`;
+          if (navigator.share) {
+            try { await navigator.share({ title: c.title, text, url: c.link }); return; } catch {}
+          }
+          await navigator.clipboard.writeText(text);
+          showToast('已复制分享文案，可直接转发给朋友');
+        });
+      });
+      document.querySelectorAll('.obs-btn').forEach(el => {
+        el.addEventListener('click', e => {
+          const c = (payload.cards || []).find(x => x.id === e.target.dataset.id);
+          if (!c) return;
+          const md = cardToMarkdown(c);
+          const safeTitle = `${c.date}-${c.title.replace(/[\\/:*?"<>|]/g, '')}`;
+          const uri = `obsidian://new?vault=${encodeURIComponent('第二大脑随风')}&file=${encodeURIComponent('00-收件箱/' + safeTitle)}&content=${encodeURIComponent(md)}`;
+          window.location.href = uri;
+          showToast('正在唤起 Obsidian 写入 00-收件箱...');
+        });
+      });
+      document.querySelectorAll('.dl-btn').forEach(el => {
+        el.addEventListener('click', e => {
+          const c = (payload.cards || []).find(x => x.id === e.target.dataset.id);
+          if (!c) return;
+          const md = cardToMarkdown(c);
+          const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `${c.date}-${c.title.replace(/[\\/:*?"<>|]/g, '')}.md`;
+          a.click();
+          showToast('已下载知识卡，可直接拖入第二大脑');
+        });
+      });
+      document.querySelectorAll('.ai-btn').forEach(el => {
+        el.addEventListener('click', e => {
+          const c = (payload.cards || []).find(x => x.id === e.target.dataset.id);
+          if (!c) return;
+          openAiSheet(c);
+        });
+      });
+    }
+
+    function openAiSheet(c) {
+      activeAiCard = c;
+      chatHistory = [];
+      document.getElementById('aiCardTitle').textContent = `问 AI · ${c.title}`;
+      document.getElementById('chatLog').innerHTML = `<div class="msg bot">已载入卡片《${esc(c.title)}》。点上方快捷按钮，或直接说出你当下的卡点，我帮你拆成能立刻执行的显化微动作。</div>`;
+      document.getElementById('aiMask').classList.add('open');
+    }
+
+    async function askAi(question) {
+      if (!activeAiCard) return;
+      if (!aiCfg.key) {
+        showToast('请先点右上角「AI设置」填入本机接口密钥');
+        document.getElementById('cfgMask').classList.add('open');
+        return;
+      }
+      const log = document.getElementById('chatLog');
+      log.innerHTML += `<div class="msg user">你：${esc(question)}</div>`;
+      const loadingId = 'ld_' + Date.now();
+      log.innerHTML += `<div class="msg bot" id="${loadingId}">思考中...</div>`;
+      log.scrollTop = log.scrollHeight;
+
+      const r = getRec(activeAiCard.id);
+      const sysPrompt = `你是风主的随身认知与行动教练。回答简短犀利、讲人话、不灌鸡汤，重点给出可立刻执行的现实实践动作。
+当前卡片：
+标题：${activeAiCard.title} (${activeAiCard.en_title || ''})
+领域：${activeAiCard.domain} | 形态：${activeAiCard.media_type}
+核心：${activeAiCard.summary}
+要点：${(activeAiCard.points || []).join('；')}
+默认微动作：${activeAiCard.action}
+风主已写思考：${r.note || '暂无'}`;
+
+      chatHistory.push({ role: 'user', content: question });
+      try {
+        const resp = await fetch((aiCfg.base || 'https://api.deepseek.com/v1').replace(/\/$/, '') + '/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + aiCfg.key },
+          body: JSON.stringify({
+            model: 'deepseek-chat',
+            messages: [{ role: 'system', content: sysPrompt }, ...chatHistory],
+            temperature: 0.4
+          })
+        });
+        const data = await resp.json();
+        const ans = data.choices?.[0]?.message?.content || ('调用失败：' + JSON.stringify(data));
+        chatHistory.push({ role: 'assistant', content: ans });
+        const box = document.getElementById(loadingId);
+        box.innerHTML = `${esc(ans)}<div style="margin-top:8px;"><button class="btn-sm primary save-ai-btn">＋ 存进本卡思考</button></div>`;
+        box.querySelector('.save-ai-btn').addEventListener('click', () => {
+          const rec = getRec(activeAiCard.id);
+          rec.note = (rec.note ? rec.note + '\n\n' : '') + '【AI对接建议】\n' + ans;
+          records[activeAiCard.id] = rec;
+          saveRecords();
+          render();
+          showToast('已存入本卡思考');
+        });
+      } catch (err) {
+        document.getElementById(loadingId).textContent = '请求失败，请检查网络或密钥：' + err.message;
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function render() {
+      const list = filteredCards();
+      const stage = document.getElementById('stage');
+      const pager = document.getElementById('pager');
+      renderStats();
+      if (!list.length) {
+        stage.innerHTML = `<div class="empty">当前分类暂无卡片。<br/>点「全部」浏览所有高密度卡片。</div>`;
+        pager.style.display = 'none';
+        return;
+      }
+      if (mode === 'list') {
+        pager.style.display = 'none';
+        stage.className = 'grid-view';
+        stage.innerHTML = list.map(cardHTML).join('');
+      } else {
+        pager.style.display = 'block';
+        stage.className = 'single-view';
+        if (idx >= list.length) idx = list.length - 1;
+        if (idx < 0) idx = 0;
+        stage.innerHTML = cardHTML(list[idx]);
+        document.getElementById('counter').textContent = `${idx + 1} / ${list.length}`;
+        document.getElementById('prevBtn').disabled = idx === 0;
+        document.getElementById('nextBtn').disabled = idx >= list.length - 1;
+      }
+      bindEvents();
+    }
+
+    document.getElementById('tabs').addEventListener('click', e => {
+      if (!e.target.classList.contains('tab')) return;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      e.target.classList.add('active');
+      filter = e.target.dataset.filter;
+      idx = 0;
+      render();
+    });
+    const themeBtn = document.getElementById('themeBtn');
+    if (localStorage.getItem('suifeng_theme') === 'dark') {
+      document.body.classList.add('dark');
+      themeBtn.textContent = '暖纸';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('suifeng_theme', isDark ? 'dark' : 'light');
+      themeBtn.textContent = isDark ? '暖纸' : '夜间';
+    });
+    document.getElementById('modeBtn').textContent = mode === 'swipe' ? '多栏' : '单卡';
+    document.getElementById('modeBtn').addEventListener('click', e => {
+      mode = mode === 'swipe' ? 'list' : 'swipe';
+      e.target.textContent = mode === 'swipe' ? '多栏' : '单卡';
+      render();
+    });
+    document.getElementById('prevBtn').addEventListener('click', () => { idx--; render(); window.scrollTo(0, 0); });
+    document.getElementById('nextBtn').addEventListener('click', () => { idx++; render(); window.scrollTo(0, 0); });
+
+    document.getElementById('closeAiBtn').addEventListener('click', () => document.getElementById('aiMask').classList.remove('open'));
+    document.getElementById('sendAiBtn').addEventListener('click', () => {
+      const inp = document.getElementById('chatInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      askAi(q);
+    });
+    document.querySelectorAll('.qchip').forEach(btn => btn.addEventListener('click', () => askAi(btn.dataset.q)));
+
+    document.getElementById('cfgBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = aiCfg.key || '';
+      document.getElementById('apiBaseInput').value = aiCfg.base || 'https://api.deepseek.com/v1';
+      document.getElementById('cfgMask').classList.add('open');
+    });
+    document.getElementById('closeCfgBtn').addEventListener('click', () => document.getElementById('cfgMask').classList.remove('open'));
+    document.getElementById('saveCfgBtn').addEventListener('click', () => {
+      aiCfg.key = document.getElementById('apiKeyInput').value.trim();
+      aiCfg.base = document.getElementById('apiBaseInput').value.trim() || 'https://api.deepseek.com/v1';
+      localStorage.setItem(CFG_KEY, JSON.stringify(aiCfg));
+      document.getElementById('cfgMask').classList.remove('open');
+      showToast('AI 配置已保存在本机');
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', async () => {
+      const picked = (payload.cards || []).filter(c => {
+        const r = getRec(c.id);
+        return r.done || r.fav || (r.note || '').trim();
+      });
+      if (!picked.length) { showToast('还没有收藏、思考或实践记录'); return; }
+      const md = picked.map(cardToMarkdown).join('\n\n---\n\n');
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `认知飞轮回流-${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      try { await navigator.clipboard.writeText(md); } catch {}
+      showToast(`已导出并复制 ${picked.length} 张卡片，直接放进第二大脑收件箱`);
+    });
+
+    let sx = 0, sy = 0;
+    document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (mode !== 'swipe') return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        const list = filteredCards();
+        if (dx < 0 && idx < list.length - 1) { idx++; render(); }
+        if (dx > 0 && idx > 0) { idx--; render(); }
+      }
+    }, { passive: true });
+
+    fetch('./data.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(d => {
+        payload = d;
+        document.getElementById('updatedAt').textContent = `更新于 ${d.updated_at || ''}`;
+        if (d.focus) document.getElementById('focusText').textContent = d.focus;
+        render();
+      })
+      .catch(() => {
+        document.getElementById('stage').innerHTML = '<div class="empty">数据加载失败，请稍后刷新。</div>';
+      });
+  </script>
+</body>
+</html>

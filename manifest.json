@@ -1,0 +1,16 @@
+{
+  "name": "随风·认知飞轮",
+  "short_name": "认知飞轮",
+  "description": "高密度信息流 · 双语对照 · 思考对接 · AI对话 · 显化微动作",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0e1015",
+  "theme_color": "#0e1015",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23161b26'/%3E%3Ccircle cx='96' cy='96' r='54' fill='none' stroke='%23f5a623' stroke-width='12'/%3E%3Ccircle cx='96' cy='96' r='16' fill='%23f5a623'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
